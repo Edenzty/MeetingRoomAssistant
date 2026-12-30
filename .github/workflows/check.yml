@@ -1,0 +1,33 @@
+name: Offline evidence checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.11"
+      - name: Check cancellation rules, ranking and study design
+        run: |
+          node --version
+          node --test promptfoo/policy.test.cjs priority.test.cjs study/design.test.cjs
+      - name: Review existing replies without calling a model
+        run: |
+          python -B -X utf8 verify_lab.py
+          python -B -X utf8 -m unittest -v test_release_gate.py
+          python -B -X utf8 recheck.py
+          python -B -X utf8 -c "import json, pathlib, recheck; expected=json.loads(pathlib.Path('reports/rescored.json').read_text(encoding='utf8')); assert recheck.recheck(recheck.read_json(recheck.ROOT/'results/eval.json')) == expected"

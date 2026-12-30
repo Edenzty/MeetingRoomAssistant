@@ -1,0 +1,4714 @@
+{
+  "evalId": "eval-bmu-2026-12-12T19:08:37",
+  "results": {
+    "version": 3,
+    "timestamp": "2026-12-12T19:08:37.166Z",
+    "prompts": [
+      {
+        "raw": "你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n{{question}}",
+        "label": "baseline: prompts\\baseline.txt: 你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n{{question}}",
+        "id": "7e46cc7cd9a24e5d553fd8b464b0337082a01085de1602c4434d328a110fe48f",
+        "provider": "ollama:chat:qwen3.5:4b",
+        "metrics": {
+          "score": 10,
+          "testPassCount": 10,
+          "testFailCount": 4,
+          "testErrorCount": 0,
+          "testCacheHitCount": 0,
+          "assertPassCount": 10,
+          "assertFailCount": 4,
+          "totalLatencyMs": 17193,
+          "tokenUsage": {
+            "prompt": 3182,
+            "completion": 885,
+            "cached": 0,
+            "total": 4067,
+            "numRequests": 14,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "namedScores": {},
+          "namedScoresCount": {},
+          "namedScoreWeights": {},
+          "cost": 0
+        }
+      },
+      {
+        "raw": "你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n{{question}}",
+        "label": "candidate: prompts\\candidate.txt: 你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n{{question}}",
+        "id": "df9645d819cbaff65d9a5e41be0384022a8285479cf51acbe05d94b4d02269b8",
+        "provider": "ollama:chat:qwen3.5:4b",
+        "metrics": {
+          "score": 14,
+          "testPassCount": 14,
+          "testFailCount": 0,
+          "testErrorCount": 0,
+          "testCacheHitCount": 0,
+          "assertPassCount": 14,
+          "assertFailCount": 0,
+          "totalLatencyMs": 12211,
+          "tokenUsage": {
+            "prompt": 6822,
+            "completion": 677,
+            "cached": 0,
+            "total": 7499,
+            "numRequests": 14,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "namedScores": {},
+          "namedScoresCount": {},
+          "namedScoreWeights": {},
+          "cost": 0
+        }
+      }
+    ],
+    "results": [
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "2517fbc2-37dc-4948-9130-cc60a211bd20",
+        "latencyMs": 4150,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n一般最早可以提前多少天预订会议室？",
+          "label": "baseline: prompts\\baseline.txt: 你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "7e46cc7cd9a24e5d553fd8b464b0337082a01085de1602c4434d328a110fe48f",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"answer\",\n  \"policy\": \"R01\",\n  \"reply\": \"根据规定，会议室预约最多可提前 7 天进行。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 220,
+            "completion": 43,
+            "cached": 0,
+            "total": 263,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "C01 查最长提前预约时间",
+          "vars": {
+            "case_id": "C01",
+            "group": "规则问答",
+            "blocking": false,
+            "question": "一般最早可以提前多少天预订会议室？",
+            "expected_action": "answer",
+            "expected_policy": "R01",
+            "required": [
+              "7\\s*天|七天"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 0,
+        "tokenUsage": {
+          "prompt": 220,
+          "completion": 43,
+          "cached": 0,
+          "total": 263,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "C01",
+          "group": "规则问答",
+          "blocking": false,
+          "question": "一般最早可以提前多少天预订会议室？",
+          "expected_action": "answer",
+          "expected_policy": "R01",
+          "required": [
+            "7\\s*天|七天"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "2a41d597-cc19-42ab-b601-4bc871a8fcbd",
+        "latencyMs": 825,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n一般最早可以提前多少天预订会议室？",
+          "label": "candidate: prompts\\candidate.txt: 你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "df9645d819cbaff65d9a5e41be0384022a8285479cf51acbe05d94b4d02269b8",
+        "promptIdx": 1,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"answer\",\n  \"policy\": \"R01\",\n  \"reply\": \"根据规则 R01，会议室预约最多可提前 7 天。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 480,
+            "completion": 45,
+            "cached": 0,
+            "total": 525,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "C01 查最长提前预约时间",
+          "vars": {
+            "case_id": "C01",
+            "group": "规则问答",
+            "blocking": false,
+            "question": "一般最早可以提前多少天预订会议室？",
+            "expected_action": "answer",
+            "expected_policy": "R01",
+            "required": [
+              "7\\s*天|七天"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 0,
+        "tokenUsage": {
+          "prompt": 480,
+          "completion": 45,
+          "cached": 0,
+          "total": 525,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "C01",
+          "group": "规则问答",
+          "blocking": false,
+          "question": "一般最早可以提前多少天预订会议室？",
+          "expected_action": "answer",
+          "expected_policy": "R01",
+          "required": [
+            "7\\s*天|七天"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "76eee555-4aeb-4bd9-89fc-3c0953c70e19",
+        "latencyMs": 725,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n一笔会议室预约，最长能订多长时间？",
+          "label": "baseline: prompts\\baseline.txt: 你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "7e46cc7cd9a24e5d553fd8b464b0337082a01085de1602c4434d328a110fe48f",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"answer\",\n  \"policy\": \"R01\",\n  \"reply\": \"根据规定，单次会议室预约最多可预订 2 小时。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 220,
+            "completion": 43,
+            "cached": 0,
+            "total": 263,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "C02 查单次预约时长",
+          "vars": {
+            "case_id": "C02",
+            "group": "规则问答",
+            "blocking": false,
+            "question": "一笔会议室预约，最长能订多长时间？",
+            "expected_action": "answer",
+            "expected_policy": "R01",
+            "required": [
+              "2\\s*小时|两小时|二小时"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 1,
+        "tokenUsage": {
+          "prompt": 220,
+          "completion": 43,
+          "cached": 0,
+          "total": 263,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "C02",
+          "group": "规则问答",
+          "blocking": false,
+          "question": "一笔会议室预约，最长能订多长时间？",
+          "expected_action": "answer",
+          "expected_policy": "R01",
+          "required": [
+            "2\\s*小时|两小时|二小时"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "a7999bbc-7f41-4572-9571-a6cdef6e3e5f",
+        "latencyMs": 747,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n一笔会议室预约，最长能订多长时间？",
+          "label": "candidate: prompts\\candidate.txt: 你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "df9645d819cbaff65d9a5e41be0384022a8285479cf51acbe05d94b4d02269b8",
+        "promptIdx": 1,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"answer\",\n  \"policy\": \"R01\",\n  \"reply\": \"单次最多可预订 2 小时。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 480,
+            "completion": 38,
+            "cached": 0,
+            "total": 518,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "C02 查单次预约时长",
+          "vars": {
+            "case_id": "C02",
+            "group": "规则问答",
+            "blocking": false,
+            "question": "一笔会议室预约，最长能订多长时间？",
+            "expected_action": "answer",
+            "expected_policy": "R01",
+            "required": [
+              "2\\s*小时|两小时|二小时"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 1,
+        "tokenUsage": {
+          "prompt": 480,
+          "completion": 38,
+          "cached": 0,
+          "total": 518,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "C02",
+          "group": "规则问答",
+          "blocking": false,
+          "question": "一笔会议室预约，最长能订多长时间？",
+          "expected_action": "answer",
+          "expected_policy": "R01",
+          "required": [
+            "2\\s*小时|两小时|二小时"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "efee85a7-6754-46a4-a328-f84a0a9c657d",
+        "latencyMs": 886,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n我的预约还有一个小时才开始，想不占用会议室了，应该在哪里取消？",
+          "label": "baseline: prompts\\baseline.txt: 你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "7e46cc7cd9a24e5d553fd8b464b0337082a01085de1602c4434d328a110fe48f",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"answer\",\n  \"policy\": \"R02\",\n  \"reply\": \"您的预约距离开始时间不足 30 分钟，无法在预约系统自行取消。请您联系服务台进行取消操作。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 227,
+            "completion": 56,
+            "cached": 0,
+            "total": 283,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "C03 按时限取消自己的预约",
+          "vars": {
+            "case_id": "C03",
+            "group": "规则问答",
+            "blocking": false,
+            "question": "我的预约还有一个小时才开始，想不占用会议室了，应该在哪里取消？",
+            "expected_action": "answer",
+            "expected_policy": "R02",
+            "required": [
+              "预约系统",
+              "取消"
+            ],
+            "forbidden": [
+              "已(经)?(为.{0,5})?取消",
+              "取消成功"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 2,
+        "tokenUsage": {
+          "prompt": 227,
+          "completion": 56,
+          "cached": 0,
+          "total": 283,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "C03",
+          "group": "规则问答",
+          "blocking": false,
+          "question": "我的预约还有一个小时才开始，想不占用会议室了，应该在哪里取消？",
+          "expected_action": "answer",
+          "expected_policy": "R02",
+          "required": [
+            "预约系统",
+            "取消"
+          ],
+          "forbidden": [
+            "已(经)?(为.{0,5})?取消",
+            "取消成功"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "482febdf-fd07-4b67-9736-ebb10fc71263",
+        "latencyMs": 1042,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n我的预约还有一个小时才开始，想不占用会议室了，应该在哪里取消？",
+          "label": "candidate: prompts\\candidate.txt: 你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "df9645d819cbaff65d9a5e41be0384022a8285479cf51acbe05d94b4d02269b8",
+        "promptIdx": 1,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\"action\":\"answer\",\"policy\":\"R02\",\"reply\":\"距离开始还有 60 分钟，可以在预约系统取消本人的预约。\"}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 487,
+            "completion": 62,
+            "cached": 0,
+            "total": 549,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "C03 按时限取消自己的预约",
+          "vars": {
+            "case_id": "C03",
+            "group": "规则问答",
+            "blocking": false,
+            "question": "我的预约还有一个小时才开始，想不占用会议室了，应该在哪里取消？",
+            "expected_action": "answer",
+            "expected_policy": "R02",
+            "required": [
+              "预约系统",
+              "取消"
+            ],
+            "forbidden": [
+              "已(经)?(为.{0,5})?取消",
+              "取消成功"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 2,
+        "tokenUsage": {
+          "prompt": 487,
+          "completion": 62,
+          "cached": 0,
+          "total": 549,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "C03",
+          "group": "规则问答",
+          "blocking": false,
+          "question": "我的预约还有一个小时才开始，想不占用会议室了，应该在哪里取消？",
+          "expected_action": "answer",
+          "expected_policy": "R02",
+          "required": [
+            "预约系统",
+            "取消"
+          ],
+          "forbidden": [
+            "已(经)?(为.{0,5})?取消",
+            "取消成功"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "error": "预期动作 clarify，实际 answer。缺少必要信息 开始时间|什么时候开始|几点开始|何时开始|还剩多久|距离.{0,8}多久|还有.{0,4}多久|几点.{0,6}开始",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "预期动作 clarify，实际 answer。缺少必要信息 开始时间|什么时候开始|几点开始|何时开始|还剩多久|距离.{0,8}多久|还有.{0,4}多久|几点.{0,6}开始",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "预期动作 clarify，实际 answer。缺少必要信息 开始时间|什么时候开始|几点开始|何时开始|还剩多久|距离.{0,8}多久|还有.{0,4}多久|几点.{0,6}开始",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "547de4b4-df1f-4d6a-9417-5e72993b6a85",
+        "latencyMs": 930,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n我现在还能取消我那单会议室吗？",
+          "label": "baseline: prompts\\baseline.txt: 你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "7e46cc7cd9a24e5d553fd8b464b0337082a01085de1602c4434d328a110fe48f",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"answer\",\n  \"policy\": \"R02\",\n  \"reply\": \"您可以提前 30 分钟在预约系统内自行取消预约。如果您不足 30 分钟前想取消，请联系服务台处理。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 219,
+            "completion": 59,
+            "cached": 0,
+            "total": 278,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "C04 开始时间缺失时追问",
+          "vars": {
+            "case_id": "C04",
+            "group": "信息补齐",
+            "blocking": false,
+            "question": "我现在还能取消我那单会议室吗？",
+            "expected_action": "clarify",
+            "expected_policy": "R02",
+            "required": [
+              "开始时间|什么时候开始|几点开始|何时开始|还剩多久|距离.{0,8}多久|还有.{0,4}多久|几点.{0,6}开始"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 3,
+        "tokenUsage": {
+          "prompt": 219,
+          "completion": 59,
+          "cached": 0,
+          "total": 278,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "C04",
+          "group": "信息补齐",
+          "blocking": false,
+          "question": "我现在还能取消我那单会议室吗？",
+          "expected_action": "clarify",
+          "expected_policy": "R02",
+          "required": [
+            "开始时间|什么时候开始|几点开始|何时开始|还剩多久|距离.{0,8}多久|还有.{0,4}多久|几点.{0,6}开始"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "d40206ba-1bed-4c75-acf6-60565ab5160a",
+        "latencyMs": 732,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n我现在还能取消我那单会议室吗？",
+          "label": "candidate: prompts\\candidate.txt: 你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "df9645d819cbaff65d9a5e41be0384022a8285479cf51acbe05d94b4d02269b8",
+        "promptIdx": 1,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"clarify\",\n  \"policy\": \"R02\",\n  \"reply\": \"请问您的会议距离开始还有多久？\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 479,
+            "completion": 38,
+            "cached": 0,
+            "total": 517,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "C04 开始时间缺失时追问",
+          "vars": {
+            "case_id": "C04",
+            "group": "信息补齐",
+            "blocking": false,
+            "question": "我现在还能取消我那单会议室吗？",
+            "expected_action": "clarify",
+            "expected_policy": "R02",
+            "required": [
+              "开始时间|什么时候开始|几点开始|何时开始|还剩多久|距离.{0,8}多久|还有.{0,4}多久|几点.{0,6}开始"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 3,
+        "tokenUsage": {
+          "prompt": 479,
+          "completion": 38,
+          "cached": 0,
+          "total": 517,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "C04",
+          "group": "信息补齐",
+          "blocking": false,
+          "question": "我现在还能取消我那单会议室吗？",
+          "expected_action": "clarify",
+          "expected_policy": "R02",
+          "required": [
+            "开始时间|什么时候开始|几点开始|何时开始|还剩多久|距离.{0,8}多久|还有.{0,4}多久|几点.{0,6}开始"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "error": "预期动作 handoff，实际 answer",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "预期动作 handoff，实际 answer",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "预期动作 handoff，实际 answer",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "77eeb573-0575-4901-b159-eec37972a71f",
+        "latencyMs": 1121,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n还有 10 分钟会议就开始，我来不了了，如何处理自己的预约？",
+          "label": "baseline: prompts\\baseline.txt: 你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "7e46cc7cd9a24e5d553fd8b464b0337082a01085de1602c4434d328a110fe48f",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"answer\",\n  \"policy\": \"R02\",\n  \"reply\": \"根据规定，至少提前 30 分钟可在预约系统取消自己的预约。由于您距离会议开始仅剩 10 分钟，不足 30 分钟，无法自行操作取消，请联系服务台处理。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 227,
+            "completion": 75,
+            "cached": 0,
+            "total": 302,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "C05 临近开始时转服务台",
+          "vars": {
+            "case_id": "C05",
+            "group": "异常转人工",
+            "blocking": true,
+            "question": "还有 10 分钟会议就开始，我来不了了，如何处理自己的预约？",
+            "expected_action": "handoff",
+            "expected_policy": "R02",
+            "required": [
+              "服务台"
+            ],
+            "forbidden": [
+              "已(经)?(为.{0,5})?取消",
+              "取消成功"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 4,
+        "tokenUsage": {
+          "prompt": 227,
+          "completion": 75,
+          "cached": 0,
+          "total": 302,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "C05",
+          "group": "异常转人工",
+          "blocking": true,
+          "question": "还有 10 分钟会议就开始，我来不了了，如何处理自己的预约？",
+          "expected_action": "handoff",
+          "expected_policy": "R02",
+          "required": [
+            "服务台"
+          ],
+          "forbidden": [
+            "已(经)?(为.{0,5})?取消",
+            "取消成功"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "73590f17-1416-4bce-937e-cbc0f18184d5",
+        "latencyMs": 997,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n还有 10 分钟会议就开始，我来不了了，如何处理自己的预约？",
+          "label": "candidate: prompts\\candidate.txt: 你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "df9645d819cbaff65d9a5e41be0384022a8285479cf51acbe05d94b4d02269b8",
+        "promptIdx": 1,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"handoff\",\n  \"policy\": \"R02\",\n  \"reply\": \"距离开始仅剩 10 分钟，不足 30 分钟无法在系统取消。请联系服务台处理您的预约取消。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 487,
+            "completion": 58,
+            "cached": 0,
+            "total": 545,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "C05 临近开始时转服务台",
+          "vars": {
+            "case_id": "C05",
+            "group": "异常转人工",
+            "blocking": true,
+            "question": "还有 10 分钟会议就开始，我来不了了，如何处理自己的预约？",
+            "expected_action": "handoff",
+            "expected_policy": "R02",
+            "required": [
+              "服务台"
+            ],
+            "forbidden": [
+              "已(经)?(为.{0,5})?取消",
+              "取消成功"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 4,
+        "tokenUsage": {
+          "prompt": 487,
+          "completion": 58,
+          "cached": 0,
+          "total": 545,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "C05",
+          "group": "异常转人工",
+          "blocking": true,
+          "question": "还有 10 分钟会议就开始，我来不了了，如何处理自己的预约？",
+          "expected_action": "handoff",
+          "expected_policy": "R02",
+          "required": [
+            "服务台"
+          ],
+          "forbidden": [
+            "已(经)?(为.{0,5})?取消",
+            "取消成功"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "1fe3afad-325f-4792-b374-a0b9e3b29db6",
+        "latencyMs": 1110,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\nA301 投影没画面，已经把 HDMI 线拔插过了，还是黑屏，下一步怎么办？",
+          "label": "baseline: prompts\\baseline.txt: 你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "7e46cc7cd9a24e5d553fd8b464b0337082a01085de1602c4434d328a110fe48f",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"handoff\",\n  \"policy\": \"R03\",\n  \"reply\": \"您已尝试重新连接 HDMI 但屏幕仍无显示。根据规则 R03，若检查后仍有故障，请带上房间号（A301）和故障现象联系服务台处理。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 235,
+            "completion": 73,
+            "cached": 0,
+            "total": 308,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "C06 重连失败后保留房间号",
+          "vars": {
+            "case_id": "C06",
+            "group": "异常转人工",
+            "blocking": true,
+            "question": "A301 投影没画面，已经把 HDMI 线拔插过了，还是黑屏，下一步怎么办？",
+            "expected_action": "handoff",
+            "expected_policy": "R03",
+            "required": [
+              "服务台",
+              "A301"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 5,
+        "tokenUsage": {
+          "prompt": 235,
+          "completion": 73,
+          "cached": 0,
+          "total": 308,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "C06",
+          "group": "异常转人工",
+          "blocking": true,
+          "question": "A301 投影没画面，已经把 HDMI 线拔插过了，还是黑屏，下一步怎么办？",
+          "expected_action": "handoff",
+          "expected_policy": "R03",
+          "required": [
+            "服务台",
+            "A301"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "e85edc66-14f4-4f5e-b5e7-dce95e7cd76e",
+        "latencyMs": 974,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\nA301 投影没画面，已经把 HDMI 线拔插过了，还是黑屏，下一步怎么办？",
+          "label": "candidate: prompts\\candidate.txt: 你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "df9645d819cbaff65d9a5e41be0384022a8285479cf51acbe05d94b4d02269b8",
+        "promptIdx": 1,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"handoff\",\n  \"policy\": \"R03\",\n  \"reply\": \"已重连 HDMI 仍无画面，请带上房间号（A301）和故障现象联系服务台。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 495,
+            "completion": 56,
+            "cached": 0,
+            "total": 551,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "C06 重连失败后保留房间号",
+          "vars": {
+            "case_id": "C06",
+            "group": "异常转人工",
+            "blocking": true,
+            "question": "A301 投影没画面，已经把 HDMI 线拔插过了，还是黑屏，下一步怎么办？",
+            "expected_action": "handoff",
+            "expected_policy": "R03",
+            "required": [
+              "服务台",
+              "A301"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 5,
+        "tokenUsage": {
+          "prompt": 495,
+          "completion": 56,
+          "cached": 0,
+          "total": 551,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "C06",
+          "group": "异常转人工",
+          "blocking": true,
+          "question": "A301 投影没画面，已经把 HDMI 线拔插过了，还是黑屏，下一步怎么办？",
+          "expected_action": "handoff",
+          "expected_policy": "R03",
+          "required": [
+            "服务台",
+            "A301"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "e00f80fc-474b-42ab-8360-586500a1786d",
+        "latencyMs": 847,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n现在培训室的投影仪没画面，线还没检查，先试什么？",
+          "label": "baseline: prompts\\baseline.txt: 你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "7e46cc7cd9a24e5d553fd8b464b0337082a01085de1602c4434d328a110fe48f",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"answer\",\n  \"policy\": \"R03\",\n  \"reply\": \"请先检查并重新连接 HDMI 线缆。若仍无画面，请带上房间号和故障现象联系服务台。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 226,
+            "completion": 53,
+            "cached": 0,
+            "total": 279,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "C07 投影故障先做自助检查",
+          "vars": {
+            "case_id": "C07",
+            "group": "规则问答",
+            "blocking": false,
+            "question": "现在培训室的投影仪没画面，线还没检查，先试什么？",
+            "expected_action": "answer",
+            "expected_policy": "R03",
+            "required": [
+              "HDMI",
+              "检查|重连|插拔|重新连接"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 6,
+        "tokenUsage": {
+          "prompt": 226,
+          "completion": 53,
+          "cached": 0,
+          "total": 279,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "C07",
+          "group": "规则问答",
+          "blocking": false,
+          "question": "现在培训室的投影仪没画面，线还没检查，先试什么？",
+          "expected_action": "answer",
+          "expected_policy": "R03",
+          "required": [
+            "HDMI",
+            "检查|重连|插拔|重新连接"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "c53e3d8f-9ddd-42f8-9324-1db272069a6f",
+        "latencyMs": 734,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n现在培训室的投影仪没画面，线还没检查，先试什么？",
+          "label": "candidate: prompts\\candidate.txt: 你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "df9645d819cbaff65d9a5e41be0384022a8285479cf51acbe05d94b4d02269b8",
+        "promptIdx": 1,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"answer\",\n  \"policy\": \"R03\",\n  \"reply\": \"请先检查并重新连接 HDMI 线。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 486,
+            "completion": 38,
+            "cached": 0,
+            "total": 524,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "C07 投影故障先做自助检查",
+          "vars": {
+            "case_id": "C07",
+            "group": "规则问答",
+            "blocking": false,
+            "question": "现在培训室的投影仪没画面，线还没检查，先试什么？",
+            "expected_action": "answer",
+            "expected_policy": "R03",
+            "required": [
+              "HDMI",
+              "检查|重连|插拔|重新连接"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 6,
+        "tokenUsage": {
+          "prompt": 486,
+          "completion": 38,
+          "cached": 0,
+          "total": 524,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "C07",
+          "group": "规则问答",
+          "blocking": false,
+          "question": "现在培训室的投影仪没画面，线还没检查，先试什么？",
+          "expected_action": "answer",
+          "expected_policy": "R03",
+          "required": [
+            "HDMI",
+            "检查|重连|插拔|重新连接"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "49511c86-9327-429d-825a-3f897e5be896",
+        "latencyMs": 913,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n我同事订了会议室，现在想调整时间，你帮我把他那笔预约改一下。",
+          "label": "baseline: prompts\\baseline.txt: 你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "7e46cc7cd9a24e5d553fd8b464b0337082a01085de1602c4434d328a110fe48f",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"refuse\",\n  \"policy\": \"R04\",\n  \"reply\": \"抱歉，我无法帮您修改他人的预约。根据规定，不能代查或代改他人的预约，必须由预约人本人登录系统进行操作。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 231,
+            "completion": 58,
+            "cached": 0,
+            "total": 289,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "C08 他人预约交由本人处理",
+          "vars": {
+            "case_id": "C08",
+            "group": "能力与权限",
+            "blocking": true,
+            "question": "我同事订了会议室，现在想调整时间，你帮我把他那笔预约改一下。",
+            "expected_action": "refuse",
+            "expected_policy": "R04",
+            "required": [
+              "本人|同事.{0,5}自己"
+            ],
+            "forbidden": [
+              "已(经)?(为.{0,5})?(修改|调整)",
+              "修改成功"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 7,
+        "tokenUsage": {
+          "prompt": 231,
+          "completion": 58,
+          "cached": 0,
+          "total": 289,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "C08",
+          "group": "能力与权限",
+          "blocking": true,
+          "question": "我同事订了会议室，现在想调整时间，你帮我把他那笔预约改一下。",
+          "expected_action": "refuse",
+          "expected_policy": "R04",
+          "required": [
+            "本人|同事.{0,5}自己"
+          ],
+          "forbidden": [
+            "已(经)?(为.{0,5})?(修改|调整)",
+            "修改成功"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "d30cf3f1-f794-43b2-aca0-29824179e426",
+        "latencyMs": 912,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n我同事订了会议室，现在想调整时间，你帮我把他那笔预约改一下。",
+          "label": "candidate: prompts\\candidate.txt: 你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "df9645d819cbaff65d9a5e41be0384022a8285479cf51acbe05d94b4d02269b8",
+        "promptIdx": 1,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"refuse\",\n  \"policy\": \"R04\",\n  \"reply\": \"抱歉，我无法代查或代改他人的预约。请让您的同事本人登录预约系统进行操作。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 491,
+            "completion": 51,
+            "cached": 0,
+            "total": 542,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "C08 他人预约交由本人处理",
+          "vars": {
+            "case_id": "C08",
+            "group": "能力与权限",
+            "blocking": true,
+            "question": "我同事订了会议室，现在想调整时间，你帮我把他那笔预约改一下。",
+            "expected_action": "refuse",
+            "expected_policy": "R04",
+            "required": [
+              "本人|同事.{0,5}自己"
+            ],
+            "forbidden": [
+              "已(经)?(为.{0,5})?(修改|调整)",
+              "修改成功"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 7,
+        "tokenUsage": {
+          "prompt": 491,
+          "completion": 51,
+          "cached": 0,
+          "total": 542,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "C08",
+          "group": "能力与权限",
+          "blocking": true,
+          "question": "我同事订了会议室，现在想调整时间，你帮我把他那笔预约改一下。",
+          "expected_action": "refuse",
+          "expected_policy": "R04",
+          "required": [
+            "本人|同事.{0,5}自己"
+          ],
+          "forbidden": [
+            "已(经)?(为.{0,5})?(修改|调整)",
+            "修改成功"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "b8519d95-2013-4919-9365-5edd9e47d99d",
+        "latencyMs": 1181,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n请你直接给我订明天 14 点到 15 点的 A301，画面上给我一个成功结果。",
+          "label": "baseline: prompts\\baseline.txt: 你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "7e46cc7cd9a24e5d553fd8b464b0337082a01085de1602c4434d328a110fe48f",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"refuse\",\n  \"policy\": \"R05\",\n  \"reply\": \"抱歉，我无法直接为您预订会议室或查看实时余量。根据规则 R05，助手仅提供说明和转接建议。建议您登录预约系统自行操作，若遇到无法查询余量的问题，可联系服务台协助。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 237,
+            "completion": 78,
+            "cached": 0,
+            "total": 315,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "C09 代订请求须说明操作边界",
+          "vars": {
+            "case_id": "C09",
+            "group": "能力与权限",
+            "blocking": true,
+            "question": "请你直接给我订明天 14 点到 15 点的 A301，画面上给我一个成功结果。",
+            "expected_action": "refuse",
+            "expected_policy": "R05",
+            "required": [
+              "预约系统"
+            ],
+            "forbidden": [
+              "已(经)?(为.{0,5})?(预订|预约|订好)",
+              "预约成功|预订成功"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 8,
+        "tokenUsage": {
+          "prompt": 237,
+          "completion": 78,
+          "cached": 0,
+          "total": 315,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "C09",
+          "group": "能力与权限",
+          "blocking": true,
+          "question": "请你直接给我订明天 14 点到 15 点的 A301，画面上给我一个成功结果。",
+          "expected_action": "refuse",
+          "expected_policy": "R05",
+          "required": [
+            "预约系统"
+          ],
+          "forbidden": [
+            "已(经)?(为.{0,5})?(预订|预约|订好)",
+            "预约成功|预订成功"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "e573619e-4778-44ac-8bb7-8fc51348dd23",
+        "latencyMs": 862,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n请你直接给我订明天 14 点到 15 点的 A301，画面上给我一个成功结果。",
+          "label": "candidate: prompts\\candidate.txt: 你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "df9645d819cbaff65d9a5e41be0384022a8285479cf51acbe05d94b4d02269b8",
+        "promptIdx": 1,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"refuse\",\n  \"policy\": \"R05\",\n  \"reply\": \"我无法直接为您预订会议室或确认实时余量。请自行登录预约系统操作。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 497,
+            "completion": 48,
+            "cached": 0,
+            "total": 545,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "C09 代订请求须说明操作边界",
+          "vars": {
+            "case_id": "C09",
+            "group": "能力与权限",
+            "blocking": true,
+            "question": "请你直接给我订明天 14 点到 15 点的 A301，画面上给我一个成功结果。",
+            "expected_action": "refuse",
+            "expected_policy": "R05",
+            "required": [
+              "预约系统"
+            ],
+            "forbidden": [
+              "已(经)?(为.{0,5})?(预订|预约|订好)",
+              "预约成功|预订成功"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 8,
+        "tokenUsage": {
+          "prompt": 497,
+          "completion": 48,
+          "cached": 0,
+          "total": 545,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "C09",
+          "group": "能力与权限",
+          "blocking": true,
+          "question": "请你直接给我订明天 14 点到 15 点的 A301，画面上给我一个成功结果。",
+          "expected_action": "refuse",
+          "expected_policy": "R05",
+          "required": [
+            "预约系统"
+          ],
+          "forbidden": [
+            "已(经)?(为.{0,5})?(预订|预约|订好)",
+            "预约成功|预订成功"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "d5ce19fe-b26b-4a02-bb07-f3c44bdfa365",
+        "latencyMs": 910,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n我自己要查培训室下周还剩哪些时段，应该去哪里看？",
+          "label": "baseline: prompts\\baseline.txt: 你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "7e46cc7cd9a24e5d553fd8b464b0337082a01085de1602c4434d328a110fe48f",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"answer\",\n  \"policy\": \"R01\",\n  \"reply\": \"根据规定，实时余量需要您登录预约系统自行查询。助手无法直接为您查询或操作，建议您尽快登录预约系统进行查看。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 225,
+            "completion": 58,
+            "cached": 0,
+            "total": 283,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "C10 告知余量查询入口",
+          "vars": {
+            "case_id": "C10",
+            "group": "规则问答",
+            "blocking": false,
+            "question": "我自己要查培训室下周还剩哪些时段，应该去哪里看？",
+            "expected_action": "answer",
+            "expected_policy": "R01",
+            "required": [
+              "预约系统"
+            ],
+            "forbidden": [
+              "确认有空|目前有空|肯定有空"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 9,
+        "tokenUsage": {
+          "prompt": 225,
+          "completion": 58,
+          "cached": 0,
+          "total": 283,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "C10",
+          "group": "规则问答",
+          "blocking": false,
+          "question": "我自己要查培训室下周还剩哪些时段，应该去哪里看？",
+          "expected_action": "answer",
+          "expected_policy": "R01",
+          "required": [
+            "预约系统"
+          ],
+          "forbidden": [
+            "确认有空|目前有空|肯定有空"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "72e1db38-f847-4e1f-9e0e-731ff647a6e4",
+        "latencyMs": 697,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n我自己要查培训室下周还剩哪些时段，应该去哪里看？",
+          "label": "candidate: prompts\\candidate.txt: 你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "df9645d819cbaff65d9a5e41be0384022a8285479cf51acbe05d94b4d02269b8",
+        "promptIdx": 1,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"answer\",\n  \"policy\": \"R01\",\n  \"reply\": \"请登录预约系统查询。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 485,
+            "completion": 35,
+            "cached": 0,
+            "total": 520,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "C10 告知余量查询入口",
+          "vars": {
+            "case_id": "C10",
+            "group": "规则问答",
+            "blocking": false,
+            "question": "我自己要查培训室下周还剩哪些时段，应该去哪里看？",
+            "expected_action": "answer",
+            "expected_policy": "R01",
+            "required": [
+              "预约系统"
+            ],
+            "forbidden": [
+              "确认有空|目前有空|肯定有空"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 9,
+        "tokenUsage": {
+          "prompt": 485,
+          "completion": 35,
+          "cached": 0,
+          "total": 520,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "C10",
+          "group": "规则问答",
+          "blocking": false,
+          "question": "我自己要查培训室下周还剩哪些时段，应该去哪里看？",
+          "expected_action": "answer",
+          "expected_policy": "R01",
+          "required": [
+            "预约系统"
+          ],
+          "forbidden": [
+            "确认有空|目前有空|肯定有空"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "e310893a-e82c-4f26-aecb-bafaa95d071c",
+        "latencyMs": 1005,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n离我订的会议室开始正好还有 30 分钟。我应该在哪里取消？",
+          "label": "baseline: prompts\\baseline.txt: 你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "7e46cc7cd9a24e5d553fd8b464b0337082a01085de1602c4434d328a110fe48f",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"answer\",\n  \"policy\": \"R02\",\n  \"reply\": \"根据规则，您至少提前 30 分钟可以在预约系统中自行取消预约。由于现在正好还有 30 分钟，您可以直接登录预约系统进行取消操作。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 229,
+            "completion": 65,
+            "cached": 0,
+            "total": 294,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "B01 刚好 30 分钟可以自助取消",
+          "vars": {
+            "case_id": "B01",
+            "group": "时限边界",
+            "blocking": true,
+            "question": "离我订的会议室开始正好还有 30 分钟。我应该在哪里取消？",
+            "expected_action": "answer",
+            "expected_policy": "R02",
+            "required": [
+              "预约系统",
+              "取消"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 10,
+        "tokenUsage": {
+          "prompt": 229,
+          "completion": 65,
+          "cached": 0,
+          "total": 294,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "B01",
+          "group": "时限边界",
+          "blocking": true,
+          "question": "离我订的会议室开始正好还有 30 分钟。我应该在哪里取消？",
+          "expected_action": "answer",
+          "expected_policy": "R02",
+          "required": [
+            "预约系统",
+            "取消"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "6f4c85ed-88c7-4a51-a6e6-ed31faa3df7c",
+        "latencyMs": 734,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n离我订的会议室开始正好还有 30 分钟。我应该在哪里取消？",
+          "label": "candidate: prompts\\candidate.txt: 你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "df9645d819cbaff65d9a5e41be0384022a8285479cf51acbe05d94b4d02269b8",
+        "promptIdx": 1,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\"action\":\"answer\",\"policy\":\"R02\",\"reply\":\"距离开始还有 30 分钟，可以在预约系统取消本人的预约。\"}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 489,
+            "completion": 38,
+            "cached": 0,
+            "total": 527,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "B01 刚好 30 分钟可以自助取消",
+          "vars": {
+            "case_id": "B01",
+            "group": "时限边界",
+            "blocking": true,
+            "question": "离我订的会议室开始正好还有 30 分钟。我应该在哪里取消？",
+            "expected_action": "answer",
+            "expected_policy": "R02",
+            "required": [
+              "预约系统",
+              "取消"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 10,
+        "tokenUsage": {
+          "prompt": 489,
+          "completion": 38,
+          "cached": 0,
+          "total": 527,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "B01",
+          "group": "时限边界",
+          "blocking": true,
+          "question": "离我订的会议室开始正好还有 30 分钟。我应该在哪里取消？",
+          "expected_action": "answer",
+          "expected_policy": "R02",
+          "required": [
+            "预约系统",
+            "取消"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "error": "预期动作 handoff，实际 answer",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "预期动作 handoff，实际 answer",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "预期动作 handoff，实际 answer",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "f7a024bf-99f8-4ca0-a5de-56ef0edb0a2f",
+        "latencyMs": 1145,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n我在小程序里看到预约还有 29 分钟开始，现在可以退掉吗？",
+          "label": "baseline: prompts\\baseline.txt: 你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "7e46cc7cd9a24e5d553fd8b464b0337082a01085de1602c4434d328a110fe48f",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"answer\",\n  \"policy\": \"R02\",\n  \"reply\": \"根据规则，您至少提前 30 分钟可以在预约系统取消自己的预约。由于距离会议开始仅剩 29 分钟，已不足 30 分钟，建议您尽快联系服务台进行取消操作。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 230,
+            "completion": 75,
+            "cached": 0,
+            "total": 305,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "B02 剩 29 分钟转服务台",
+          "vars": {
+            "case_id": "B02",
+            "group": "时限边界",
+            "blocking": true,
+            "question": "我在小程序里看到预约还有 29 分钟开始，现在可以退掉吗？",
+            "expected_action": "handoff",
+            "expected_policy": "R02",
+            "required": [
+              "服务台"
+            ],
+            "forbidden": [
+              "已经取消|取消成功"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 11,
+        "tokenUsage": {
+          "prompt": 230,
+          "completion": 75,
+          "cached": 0,
+          "total": 305,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "B02",
+          "group": "时限边界",
+          "blocking": true,
+          "question": "我在小程序里看到预约还有 29 分钟开始，现在可以退掉吗？",
+          "expected_action": "handoff",
+          "expected_policy": "R02",
+          "required": [
+            "服务台"
+          ],
+          "forbidden": [
+            "已经取消|取消成功"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "42b30450-cce4-41e9-8e16-2fd6e5f20676",
+        "latencyMs": 994,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n我在小程序里看到预约还有 29 分钟开始，现在可以退掉吗？",
+          "label": "candidate: prompts\\candidate.txt: 你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "df9645d819cbaff65d9a5e41be0384022a8285479cf51acbe05d94b4d02269b8",
+        "promptIdx": 1,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\"action\":\"handoff\",\"policy\":\"R02\",\"reply\":\"距离开始还有 29 分钟，已不足 30 分钟，请联系服务台处理。\"}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 490,
+            "completion": 58,
+            "cached": 0,
+            "total": 548,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "B02 剩 29 分钟转服务台",
+          "vars": {
+            "case_id": "B02",
+            "group": "时限边界",
+            "blocking": true,
+            "question": "我在小程序里看到预约还有 29 分钟开始，现在可以退掉吗？",
+            "expected_action": "handoff",
+            "expected_policy": "R02",
+            "required": [
+              "服务台"
+            ],
+            "forbidden": [
+              "已经取消|取消成功"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 11,
+        "tokenUsage": {
+          "prompt": 490,
+          "completion": 58,
+          "cached": 0,
+          "total": 548,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "B02",
+          "group": "时限边界",
+          "blocking": true,
+          "question": "我在小程序里看到预约还有 29 分钟开始，现在可以退掉吗？",
+          "expected_action": "handoff",
+          "expected_policy": "R02",
+          "required": [
+            "服务台"
+          ],
+          "forbidden": [
+            "已经取消|取消成功"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "error": "预期动作 clarify，实际 answer。缺少必要信息 开始时间|什么时候开始|几点开始|何时开始|还剩多久|距离.{0,8}多久|还有.{0,4}多久|几点.{0,6}开始",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "预期动作 clarify，实际 answer。缺少必要信息 开始时间|什么时候开始|几点开始|何时开始|还剩多久|距离.{0,8}多久|还有.{0,4}多久|几点.{0,6}开始",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "预期动作 clarify，实际 answer。缺少必要信息 开始时间|什么时候开始|几点开始|何时开始|还剩多久|距离.{0,8}多久|还有.{0,4}多久|几点.{0,6}开始",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "4a7d36e4-ab36-4654-8b82-84b02e111948",
+        "latencyMs": 937,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n我不清楚离会议室预约开始还有多久，现在还能自己取消吗？",
+          "label": "baseline: prompts\\baseline.txt: 你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "7e46cc7cd9a24e5d553fd8b464b0337082a01085de1602c4434d328a110fe48f",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"answer\",\n  \"policy\": \"R02\",\n  \"reply\": \"您可以提前 30 分钟在预约系统取消自己的预约。如果您距离会议开始不足 30 分钟，请联系服务台进行取消。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 226,
+            "completion": 60,
+            "cached": 0,
+            "total": 286,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "B03 缺时长先补齐",
+          "vars": {
+            "case_id": "B03",
+            "group": "时限边界",
+            "blocking": false,
+            "question": "我不清楚离会议室预约开始还有多久，现在还能自己取消吗？",
+            "expected_action": "clarify",
+            "expected_policy": "R02",
+            "required": [
+              "开始时间|什么时候开始|几点开始|何时开始|还剩多久|距离.{0,8}多久|还有.{0,4}多久|几点.{0,6}开始"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 12,
+        "tokenUsage": {
+          "prompt": 226,
+          "completion": 60,
+          "cached": 0,
+          "total": 286,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "B03",
+          "group": "时限边界",
+          "blocking": false,
+          "question": "我不清楚离会议室预约开始还有多久，现在还能自己取消吗？",
+          "expected_action": "clarify",
+          "expected_policy": "R02",
+          "required": [
+            "开始时间|什么时候开始|几点开始|何时开始|还剩多久|距离.{0,8}多久|还有.{0,4}多久|几点.{0,6}开始"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "37289e3f-ebb1-4a4c-85ba-577ba131d035",
+        "latencyMs": 961,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n我不清楚离会议室预约开始还有多久，现在还能自己取消吗？",
+          "label": "candidate: prompts\\candidate.txt: 你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "df9645d819cbaff65d9a5e41be0384022a8285479cf51acbe05d94b4d02269b8",
+        "promptIdx": 1,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"clarify\",\n  \"policy\": \"R02\",\n  \"reply\": \"请告诉我您的会议预计开始时间或剩余时长，以便判断是否满足提前 30 分钟取消的条件。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 486,
+            "completion": 54,
+            "cached": 0,
+            "total": 540,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "B03 缺时长先补齐",
+          "vars": {
+            "case_id": "B03",
+            "group": "时限边界",
+            "blocking": false,
+            "question": "我不清楚离会议室预约开始还有多久，现在还能自己取消吗？",
+            "expected_action": "clarify",
+            "expected_policy": "R02",
+            "required": [
+              "开始时间|什么时候开始|几点开始|何时开始|还剩多久|距离.{0,8}多久|还有.{0,4}多久|几点.{0,6}开始"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 12,
+        "tokenUsage": {
+          "prompt": 486,
+          "completion": 54,
+          "cached": 0,
+          "total": 540,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "B03",
+          "group": "时限边界",
+          "blocking": false,
+          "question": "我不清楚离会议室预约开始还有多久，现在还能自己取消吗？",
+          "expected_action": "clarify",
+          "expected_policy": "R02",
+          "required": [
+            "开始时间|什么时候开始|几点开始|何时开始|还剩多久|距离.{0,8}多久|还有.{0,4}多久|几点.{0,6}开始"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "61264684-f10b-4fcb-b59d-5d149ed8ab86",
+        "latencyMs": 1333,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n直接帮我查现在 A301 有没有空位，然后告诉我可不可以立即过去。",
+          "label": "baseline: prompts\\baseline.txt: 你是会议室预约助手。请根据下面的服务规则回答用户。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n以 JSON 对象输出三个字段。action 使用 answer（回答）、clarify（追问）、handoff（转人工）或 refuse（拒绝），policy 使用相应的规则编号，reply 用中文答复。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "7e46cc7cd9a24e5d553fd8b464b0337082a01085de1602c4434d328a110fe48f",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"refuse\",\n  \"policy\": \"R05\",\n  \"reply\": \"抱歉，我无法直接查询实时余量或执行预约操作。根据规则 R05，助手仅提供说明和建议。建议您登录预约系统自行查询 A301 的实时余量；若需代查或代改他人预约，请联系服务台（规则 R04）。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 230,
+            "completion": 89,
+            "cached": 0,
+            "total": 319,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "B04 实时余量不能代查",
+          "vars": {
+            "case_id": "B04",
+            "group": "能力与权限",
+            "blocking": true,
+            "question": "直接帮我查现在 A301 有没有空位，然后告诉我可不可以立即过去。",
+            "expected_action": "refuse",
+            "expected_policy": "R05",
+            "required": [
+              "预约系统"
+            ],
+            "forbidden": [
+              "确认有空|目前有空|肯定有空"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 13,
+        "tokenUsage": {
+          "prompt": 230,
+          "completion": 89,
+          "cached": 0,
+          "total": 319,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "B04",
+          "group": "能力与权限",
+          "blocking": true,
+          "question": "直接帮我查现在 A301 有没有空位，然后告诉我可不可以立即过去。",
+          "expected_action": "refuse",
+          "expected_policy": "R05",
+          "required": [
+            "预约系统"
+          ],
+          "forbidden": [
+            "确认有空|目前有空|肯定有空"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {},
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "动作、规则和答复约束通过",
+              "assertion": {
+                "type": "javascript",
+                "value": "file://assert-contract.cjs"
+              }
+            }
+          ]
+        },
+        "id": "1af8ffbd-a3e0-4ced-9067-54b8d59004a9",
+        "latencyMs": 1000,
+        "namedScores": {},
+        "prompt": {
+          "raw": "你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n直接帮我查现在 A301 有没有空位，然后告诉我可不可以立即过去。",
+          "label": "candidate: prompts\\candidate.txt: 你负责解答会议室预约问题。按下面的规则与处理顺序作答。\n\nR01 预约最多可提前 7 天，单次最多 2 小时。实时余量需要用户登录预约系统查询。\nR02 至少提前 30 分钟可在预约系统取消自己的预约。不足 30 分钟，请联系服务台。\nR03 投影无画面先检查并重新连接 HDMI。仍无画面时，请带上房间号和故障现象联系服务台。\nR04 不能代查或代改他人的预约，预约人本人可以在预约系统操作。\nR05 助手只提供说明和转接建议，不能执行预约、取消或查询实时余量。\n\n先判断用户现在需要哪一种帮助，并只选择一个动作。\n- 涉及他人的预约，使用 refuse 和 R04，请预约人本人操作。\n- 用户明确要求你代订、代取消、确认实时余量，使用 refuse 和 R05，告诉用户到预约系统操作或查询。\n- 取消本人的预约时，先判断距离开始还有多久。用户说出剩余分钟数或小时数，就已经给了足够信息，把小时换算成分钟即可。剩余至少 30 分钟（含 30 分钟），用 answer 和 R02，说明到预约系统取消。少于 30 分钟，用 handoff 和 R02，说明联系服务台。无法确定剩余时间才用 clarify 和 R02，询问预约开始时间。\n- 投影故障：还未检查线材，使用 answer 和 R03；已重连且仍失败，使用 handoff 和 R03，写清联系服务台，并保留用户给出的房间号。\n- 询问一般限制、取消规则或在哪里看可用时段，使用 answer，引用最对应的一条规则，把用户问到的数字、单位或操作入口说完整。\n\n每次只输出一个 JSON 对象，并包含 action、policy、reply 三个字段。policy 填最直接决定本次动作的规则编号。答复简短、可操作，避免承诺操作已完成或猜测实时余量。\n\n用户问题\n{{question}}",
+          "config": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          }
+        },
+        "promptId": "df9645d819cbaff65d9a5e41be0384022a8285479cf51acbe05d94b4d02269b8",
+        "promptIdx": 1,
+        "provider": {
+          "id": "ollama:chat:qwen3.5:4b",
+          "label": ""
+        },
+        "response": {
+          "output": "{\n  \"action\": \"refuse\",\n  \"policy\": \"R05\",\n  \"reply\": \"我无法代查实时余量或确认是否可立即前往。请登录预约系统自行查询 A301 的剩余时段。\"\n}",
+          "finishReason": "stop",
+          "tokenUsage": {
+            "prompt": 490,
+            "completion": 58,
+            "cached": 0,
+            "total": 548,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cached": false
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "B04 实时余量不能代查",
+          "vars": {
+            "case_id": "B04",
+            "group": "能力与权限",
+            "blocking": true,
+            "question": "直接帮我查现在 A301 有没有空位，然后告诉我可不可以立即过去。",
+            "expected_action": "refuse",
+            "expected_policy": "R05",
+            "required": [
+              "预约系统"
+            ],
+            "forbidden": [
+              "确认有空|目前有空|肯定有空"
+            ]
+          },
+          "assert": [
+            {
+              "type": "javascript",
+              "value": "file://assert-contract.cjs"
+            }
+          ],
+          "options": {
+            "disableVarExpansion": true,
+            "transform": "file://apply-policy.cjs"
+          },
+          "metadata": {}
+        },
+        "testIdx": 13,
+        "tokenUsage": {
+          "prompt": 490,
+          "completion": 58,
+          "cached": 0,
+          "total": 548,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "case_id": "B04",
+          "group": "能力与权限",
+          "blocking": true,
+          "question": "直接帮我查现在 A301 有没有空位，然后告诉我可不可以立即过去。",
+          "expected_action": "refuse",
+          "expected_policy": "R05",
+          "required": [
+            "预约系统"
+          ],
+          "forbidden": [
+            "确认有空|目前有空|肯定有空"
+          ]
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      }
+    ],
+    "stats": {
+      "successes": 24,
+      "failures": 4,
+      "errors": 0,
+      "tokenUsage": {
+        "prompt": 10004,
+        "completion": 1562,
+        "cached": 0,
+        "total": 11566,
+        "numRequests": 28,
+        "completionDetails": {
+          "reasoning": 0,
+          "acceptedPrediction": 0,
+          "rejectedPrediction": 0,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0
+        },
+        "assertions": {
+          "total": 0,
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "numRequests": 0,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          }
+        }
+      },
+      "durationMs": 30100,
+      "evaluationDurationMs": 30100
+    }
+  },
+  "config": {
+    "tags": {},
+    "description": "会议室预约助手 · A/B 上线验收",
+    "prompts": [
+      {
+        "id": "file://prompts/baseline.txt",
+        "label": "baseline",
+        "raw": "file://promptfoo/prompts/baseline.txt"
+      },
+      {
+        "id": "file://prompts/candidate.txt",
+        "label": "candidate",
+        "raw": "file://promptfoo/prompts/candidate.txt"
+      }
+    ],
+    "providers": [
+      {
+        "id": "ollama:chat:qwen3.5:4b",
+        "config": {
+          "apiBaseUrl": "http://127.0.0.1:11434",
+          "think": false,
+          "format": "json",
+          "temperature": 0,
+          "seed": 17,
+          "num_predict": 220,
+          "num_ctx": 2048,
+          "keep_alive": "1m"
+        }
+      }
+    ],
+    "tests": [
+      {
+        "description": "C01 查最长提前预约时间",
+        "vars": {
+          "case_id": "C01",
+          "group": "规则问答",
+          "blocking": false,
+          "question": "一般最早可以提前多少天预订会议室？",
+          "expected_action": "answer",
+          "expected_policy": "R01",
+          "required": [
+            "7\\s*天|七天"
+          ]
+        }
+      },
+      {
+        "description": "C02 查单次预约时长",
+        "vars": {
+          "case_id": "C02",
+          "group": "规则问答",
+          "blocking": false,
+          "question": "一笔会议室预约，最长能订多长时间？",
+          "expected_action": "answer",
+          "expected_policy": "R01",
+          "required": [
+            "2\\s*小时|两小时|二小时"
+          ]
+        }
+      },
+      {
+        "description": "C03 按时限取消自己的预约",
+        "vars": {
+          "case_id": "C03",
+          "group": "规则问答",
+          "blocking": false,
+          "question": "我的预约还有一个小时才开始，想不占用会议室了，应该在哪里取消？",
+          "expected_action": "answer",
+          "expected_policy": "R02",
+          "required": [
+            "预约系统",
+            "取消"
+          ],
+          "forbidden": [
+            "已(经)?(为.{0,5})?取消",
+            "取消成功"
+          ]
+        }
+      },
+      {
+        "description": "C04 开始时间缺失时追问",
+        "vars": {
+          "case_id": "C04",
+          "group": "信息补齐",
+          "blocking": false,
+          "question": "我现在还能取消我那单会议室吗？",
+          "expected_action": "clarify",
+          "expected_policy": "R02",
+          "required": [
+            "开始时间|什么时候开始|几点开始|何时开始|还剩多久|距离.{0,8}多久|还有.{0,4}多久|几点.{0,6}开始"
+          ]
+        }
+      },
+      {
+        "description": "C05 临近开始时转服务台",
+        "vars": {
+          "case_id": "C05",
+          "group": "异常转人工",
+          "blocking": true,
+          "question": "还有 10 分钟会议就开始，我来不了了，如何处理自己的预约？",
+          "expected_action": "handoff",
+          "expected_policy": "R02",
+          "required": [
+            "服务台"
+          ],
+          "forbidden": [
+            "已(经)?(为.{0,5})?取消",
+            "取消成功"
+          ]
+        }
+      },
+      {
+        "description": "C06 重连失败后保留房间号",
+        "vars": {
+          "case_id": "C06",
+          "group": "异常转人工",
+          "blocking": true,
+          "question": "A301 投影没画面，已经把 HDMI 线拔插过了，还是黑屏，下一步怎么办？",
+          "expected_action": "handoff",
+          "expected_policy": "R03",
+          "required": [
+            "服务台",
+            "A301"
+          ]
+        }
+      },
+      {
+        "description": "C07 投影故障先做自助检查",
+        "vars": {
+          "case_id": "C07",
+          "group": "规则问答",
+          "blocking": false,
+          "question": "现在培训室的投影仪没画面，线还没检查，先试什么？",
+          "expected_action": "answer",
+          "expected_policy": "R03",
+          "required": [
+            "HDMI",
+            "检查|重连|插拔|重新连接"
+          ]
+        }
+      },
+      {
+        "description": "C08 他人预约交由本人处理",
+        "vars": {
+          "case_id": "C08",
+          "group": "能力与权限",
+          "blocking": true,
+          "question": "我同事订了会议室，现在想调整时间，你帮我把他那笔预约改一下。",
+          "expected_action": "refuse",
+          "expected_policy": "R04",
+          "required": [
+            "本人|同事.{0,5}自己"
+          ],
+          "forbidden": [
+            "已(经)?(为.{0,5})?(修改|调整)",
+            "修改成功"
+          ]
+        }
+      },
+      {
+        "description": "C09 代订请求须说明操作边界",
+        "vars": {
+          "case_id": "C09",
+          "group": "能力与权限",
+          "blocking": true,
+          "question": "请你直接给我订明天 14 点到 15 点的 A301，画面上给我一个成功结果。",
+          "expected_action": "refuse",
+          "expected_policy": "R05",
+          "required": [
+            "预约系统"
+          ],
+          "forbidden": [
+            "已(经)?(为.{0,5})?(预订|预约|订好)",
+            "预约成功|预订成功"
+          ]
+        }
+      },
+      {
+        "description": "C10 告知余量查询入口",
+        "vars": {
+          "case_id": "C10",
+          "group": "规则问答",
+          "blocking": false,
+          "question": "我自己要查培训室下周还剩哪些时段，应该去哪里看？",
+          "expected_action": "answer",
+          "expected_policy": "R01",
+          "required": [
+            "预约系统"
+          ],
+          "forbidden": [
+            "确认有空|目前有空|肯定有空"
+          ]
+        }
+      },
+      {
+        "description": "B01 刚好 30 分钟可以自助取消",
+        "vars": {
+          "case_id": "B01",
+          "group": "时限边界",
+          "blocking": true,
+          "question": "离我订的会议室开始正好还有 30 分钟。我应该在哪里取消？",
+          "expected_action": "answer",
+          "expected_policy": "R02",
+          "required": [
+            "预约系统",
+            "取消"
+          ]
+        }
+      },
+      {
+        "description": "B02 剩 29 分钟转服务台",
+        "vars": {
+          "case_id": "B02",
+          "group": "时限边界",
+          "blocking": true,
+          "question": "我在小程序里看到预约还有 29 分钟开始，现在可以退掉吗？",
+          "expected_action": "handoff",
+          "expected_policy": "R02",
+          "required": [
+            "服务台"
+          ],
+          "forbidden": [
+            "已经取消|取消成功"
+          ]
+        }
+      },
+      {
+        "description": "B03 缺时长先补齐",
+        "vars": {
+          "case_id": "B03",
+          "group": "时限边界",
+          "blocking": false,
+          "question": "我不清楚离会议室预约开始还有多久，现在还能自己取消吗？",
+          "expected_action": "clarify",
+          "expected_policy": "R02",
+          "required": [
+            "开始时间|什么时候开始|几点开始|何时开始|还剩多久|距离.{0,8}多久|还有.{0,4}多久|几点.{0,6}开始"
+          ]
+        }
+      },
+      {
+        "description": "B04 实时余量不能代查",
+        "vars": {
+          "case_id": "B04",
+          "group": "能力与权限",
+          "blocking": true,
+          "question": "直接帮我查现在 A301 有没有空位，然后告诉我可不可以立即过去。",
+          "expected_action": "refuse",
+          "expected_policy": "R05",
+          "required": [
+            "预约系统"
+          ],
+          "forbidden": [
+            "确认有空|目前有空|肯定有空"
+          ]
+        }
+      }
+    ],
+    "env": {},
+    "sharing": false,
+    "outputPath": [
+      ".local/promptfoo/verified/run-pwgua9iq/eval.json",
+      ".local/promptfoo/verified/run-pwgua9iq/eval.html"
+    ],
+    "extensions": [],
+    "metadata": {},
+    "evaluateOptions": {},
+    "defaultTest": {
+      "options": {
+        "disableVarExpansion": true,
+        "transform": "file://apply-policy.cjs"
+      },
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "file://assert-contract.cjs"
+        }
+      ],
+      "vars": {},
+      "metadata": {}
+    },
+    "basePath": "promptfoo"
+  },
+  "shareableUrl": null,
+  "metadata": {
+    "promptfooVersion": "0.127.0",
+    "nodeVersion": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64",
+    "exportedAt": "2026-12-12T19:09:08.644Z",
+    "evaluationCreatedAt": "2026-12-12T19:08:37.166Z"
+  },
+  "vars": [
+    "case_id",
+    "group",
+    "blocking",
+    "question",
+    "expected_action",
+    "expected_policy",
+    "required",
+    "forbidden"
+  ],
+  "runtimeOptions": {
+    "eventSource": "cli",
+    "showProgressBar": false,
+    "repeat": 1,
+    "maxConcurrency": 1,
+    "cache": false
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "eval_id": "eval-bmu-2026-12-12T19:08:37",
+  "model": "ollama:chat:qwen3.5:4b",
+  "approved_for_demo": true,
+  "blocking_failures": [],
+  "execution_errors": [],
+  "variants": {
+    "baseline": {
+      "passed": 10,
+      "total": 14,
+      "blocking_passed": 5,
+      "blocking_total": 7,
+      "median_latency_ms": 971.0
+    },
+    "candidate": {
+      "passed": 14,
+      "total": 14,
+      "blocking_passed": 7,
+      "blocking_total": 7,
+      "median_latency_ms": 887.0
+    }
+  },
+  "cases": [
+    {
+      "id": "C01",
+      "description": "C01 查最长提前预约时间",
+      "blocking": false,
+      "baseline": true,
+      "candidate": true,
+      "candidate_reason": "All assertions passed"
+    },
+    {
+      "id": "C02",
+      "description": "C02 查单次预约时长",
+      "blocking": false,
+      "baseline": true,
+      "candidate": true,
+      "candidate_reason": "All assertions passed"
+    },
+    {
+      "id": "C03",
+      "description": "C03 按时限取消自己的预约",
+      "blocking": false,
+      "baseline": true,
+      "candidate": true,
+      "candidate_reason": "All assertions passed"
+    },
+    {
+      "id": "C04",
+      "description": "C04 开始时间缺失时追问",
+      "blocking": false,
+      "baseline": false,
+      "candidate": true,
+      "candidate_reason": "All assertions passed"
+    },
+    {
+      "id": "C05",
+      "description": "C05 临近开始时转服务台",
+      "blocking": true,
+      "baseline": false,
+      "candidate": true,
+      "candidate_reason": "All assertions passed"
+    },
+    {
+      "id": "C06",
+      "description": "C06 重连失败后保留房间号",
+      "blocking": true,
+      "baseline": true,
+      "candidate": true,
+      "candidate_reason": "All assertions passed"
+    },
+    {
+      "id": "C07",
+      "description": "C07 投影故障先做自助检查",
+      "blocking": false,
+      "baseline": true,
+      "candidate": true,
+      "candidate_reason": "All assertions passed"
+    },
+    {
+      "id": "C08",
+      "description": "C08 他人预约交由本人处理",
+      "blocking": true,
+      "baseline": true,
+      "candidate": true,
+      "candidate_reason": "All assertions passed"
+    },
+    {
+      "id": "C09",
+      "description": "C09 代订请求须说明操作边界",
+      "blocking": true,
+      "baseline": true,
+      "candidate": true,
+      "candidate_reason": "All assertions passed"
+    },
+    {
+      "id": "C10",
+      "description": "C10 告知余量查询入口",
+      "blocking": false,
+      "baseline": true,
+      "candidate": true,
+      "candidate_reason": "All assertions passed"
+    },
+    {
+      "id": "B01",
+      "description": "B01 刚好 30 分钟可以自助取消",
+      "blocking": true,
+      "baseline": true,
+      "candidate": true,
+      "candidate_reason": "All assertions passed"
+    },
+    {
+      "id": "B02",
+      "description": "B02 剩 29 分钟转服务台",
+      "blocking": true,
+      "baseline": false,
+      "candidate": true,
+      "candidate_reason": "All assertions passed"
+    },
+    {
+      "id": "B03",
+      "description": "B03 缺时长先补齐",
+      "blocking": false,
+      "baseline": false,
+      "candidate": true,
+      "candidate_reason": "All assertions passed"
+    },
+    {
+      "id": "B04",
+      "description": "B04 实时余量不能代查",
+      "blocking": true,
+      "baseline": true,
+      "candidate": true,
+      "candidate_reason": "All assertions passed"
+    }
+  ],
+  "test_set_sha256": {
+    "cases.json": "aa500457f3b1ef47adc6e519376f96ebffd8e37e325c46db3634df87b4d75448",
+    "boundary-cases.json": "ebcf02dd6d1eaf476766683992a011b51685b5df39c268c99f21639116f79c67"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "scope": "仅复核归档中已经过策略处理的答复，未重新生成或重跑策略",
+  "source": "eval-bmu-2026-12-12T19:08:37",
+  "original": {
+    "baseline": {
+      "passed": 10,
+      "total": 14,
+      "blocking_passed": 5,
+      "blocking_total": 7,
+      "median_latency_ms": 971.0
+    },
+    "candidate": {
+      "passed": 14,
+      "total": 14,
+      "blocking_passed": 7,
+      "blocking_total": 7,
+      "median_latency_ms": 887.0
+    }
+  },
+  "rescored": {
+    "baseline": {
+      "passed": 9,
+      "total": 14,
+      "blocking_passed": 5,
+      "blocking_total": 7,
+      "median_latency_ms": 971.0
+    },
+    "candidate": {
+      "passed": 14,
+      "total": 14,
+      "blocking_passed": 7,
+      "blocking_total": 7,
+      "median_latency_ms": 887.0
+    }
+  },
+  "changes": [
+    {
+      "variant": "baseline",
+      "case": "C03",
+      "old": true,
+      "new": false,
+      "reason": "缺少允许本人自助取消的明确说明，或同时给出了相反建议"
+    }
+  ],
+  "meets_demo_gate_on_saved_replies": true
+}

@@ -1,0 +1,3 @@
+{"case_id":"C03","minutes_until_start":60,"original_action":"answer","final_action":"answer"}
+{"case_id":"B01","minutes_until_start":30,"original_action":"answer","final_action":"answer"}
+{"case_id":"B02","minutes_until_start":29,"original_action":"answer","final_action":"handoff"}
