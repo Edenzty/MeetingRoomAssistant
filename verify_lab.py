@@ -6,9 +6,8 @@ import json
 from pathlib import Path
 
 from build_priority_data import check as check_priority_data
-from promptfoo.release_gate import release_decision
+from promptfoo.release_gate import read_json, release_decision
 from vikunja.prioritize import build_plan
-from vikunja.sync_board import SCENARIO, STATE, connect, load, save, synchronize
 
 
 ROOT = Path(__file__).resolve().parent
@@ -25,7 +24,7 @@ def assert_rejected(action, reason):
 
 
 def verify_prioritization():
-    source = load(SCENARIO)
+    source = read_json(ROOT / "vikunja/requirements.json")
     ranked = build_plan(source)
     first = ranked[0]
     assert len(ranked) == 6 and first["id"] == "PM-01"
@@ -46,6 +45,9 @@ def verify_prioritization():
 
 
 def verify_board():
+    # Only the live Windows demo uses Vikunja and its file lock.
+    from vikunja.sync_board import SCENARIO, STATE, connect, load, save, synchronize
+
     source = load(SCENARIO)
     first = synchronize(source)
     second = synchronize(source)
@@ -107,12 +109,12 @@ def verify_board():
 
 
 def verify_evaluation():
-    raw = load(RESULTS / "eval.json")
+    raw = read_json(RESULTS / "eval.json")
     final = release_decision(raw)
     assert final["approved_for_demo"]
     assert not final["blocking_failures"] and not final["execution_errors"]
     assert final["variants"]["candidate"]["passed"] == final["variants"]["candidate"]["total"]
-    saved = load(RESULTS / "release-decision.json")
+    saved = read_json(RESULTS / "release-decision.json")
     assert saved == final
     trace = [json.loads(line) for line in (RESULTS / "policy-trace.jsonl").read_text("utf-8").splitlines()]
     rule_result = next(row for row in trace if row["case_id"] == "B02")

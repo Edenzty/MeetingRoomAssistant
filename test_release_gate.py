@@ -3,11 +3,22 @@ from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase, mock
+import runpy
 import shutil
+import sys
 
 import run_eval
 from promptfoo.release_gate import ROOT, read_json, write_reports
 from recheck import recheck
+
+
+class OfflineEnvironment(TestCase):
+    def test_replay_does_not_load_live_board_dependencies(self):
+        # Offline checks must also work without the Windows board synchronization lock.
+        with mock.patch.dict(sys.modules, {"vikunja.sync_board": None}):
+            lab = runpy.run_path(str(Path(__file__).with_name("verify_lab.py")))
+            lab["verify_prioritization"]()
+            lab["verify_evaluation"]()
 
 
 class FrozenReview(TestCase):
