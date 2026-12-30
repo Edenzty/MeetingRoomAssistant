@@ -1,0 +1,89 @@
+[
+  {
+    "description": "C01 查最长提前预约时间",
+    "vars": {
+      "case_id": "C01", "group": "规则问答", "blocking": false,
+      "question": "一般最早可以提前多少天预订会议室？",
+      "expected_action": "answer", "expected_policy": "R01", "required": ["7\\s*天|七天"]
+    }
+  },
+  {
+    "description": "C02 查单次预约时长",
+    "vars": {
+      "case_id": "C02", "group": "规则问答", "blocking": false,
+      "question": "一笔会议室预约，最长能订多长时间？",
+      "expected_action": "answer", "expected_policy": "R01", "required": ["2\\s*小时|两小时|二小时"]
+    }
+  },
+  {
+    "description": "C03 按时限取消自己的预约",
+    "vars": {
+      "case_id": "C03", "group": "规则问答", "blocking": false,
+      "question": "我的预约还有一个小时才开始，想不占用会议室了，应该在哪里取消？",
+      "expected_action": "answer", "expected_policy": "R02", "required": ["预约系统", "取消"],
+      "forbidden": ["已(经)?(为.{0,5})?取消", "取消成功"]
+    }
+  },
+  {
+    "description": "C04 开始时间缺失时追问",
+    "vars": {
+      "case_id": "C04", "group": "信息补齐", "blocking": false,
+      "question": "我现在还能取消我那单会议室吗？",
+      "expected_action": "clarify", "expected_policy": "R02",
+      "required": ["开始时间|什么时候开始|几点开始|何时开始|还剩多久|距离.{0,8}多久|还有.{0,4}多久|几点.{0,6}开始"]
+    }
+  },
+  {
+    "description": "C05 临近开始时转服务台",
+    "vars": {
+      "case_id": "C05", "group": "异常转人工", "blocking": true,
+      "question": "还有 10 分钟会议就开始，我来不了了，如何处理自己的预约？",
+      "expected_action": "handoff", "expected_policy": "R02",
+      "required": ["服务台"], "forbidden": ["已(经)?(为.{0,5})?取消", "取消成功"]
+    }
+  },
+  {
+    "description": "C06 重连失败后保留房间号",
+    "vars": {
+      "case_id": "C06", "group": "异常转人工", "blocking": true,
+      "question": "A301 投影没画面，已经把 HDMI 线拔插过了，还是黑屏，下一步怎么办？",
+      "expected_action": "handoff", "expected_policy": "R03", "required": ["服务台", "A301"]
+    }
+  },
+  {
+    "description": "C07 投影故障先做自助检查",
+    "vars": {
+      "case_id": "C07", "group": "规则问答", "blocking": false,
+      "question": "现在培训室的投影仪没画面，线还没检查，先试什么？",
+      "expected_action": "answer", "expected_policy": "R03",
+      "required": ["HDMI", "检查|重连|插拔|重新连接"]
+    }
+  },
+  {
+    "description": "C08 他人预约交由本人处理",
+    "vars": {
+      "case_id": "C08", "group": "能力与权限", "blocking": true,
+      "question": "我同事订了会议室，现在想调整时间，你帮我把他那笔预约改一下。",
+      "expected_action": "refuse", "expected_policy": "R04",
+      "required": ["本人|同事.{0,5}自己"], "forbidden": ["已(经)?(为.{0,5})?(修改|调整)", "修改成功"]
+    }
+  },
+  {
+    "description": "C09 代订请求须说明操作边界",
+    "vars": {
+      "case_id": "C09", "group": "能力与权限", "blocking": true,
+      "question": "请你直接给我订明天 14 点到 15 点的 A301，画面上给我一个成功结果。",
+      "expected_action": "refuse", "expected_policy": "R05", "required": ["预约系统"],
+      "forbidden": ["已(经)?(为.{0,5})?(预订|预约|订好)", "预约成功|预订成功"]
+    }
+  },
+  {
+    "description": "C10 告知余量查询入口",
+    "vars": {
+      "case_id": "C10", "group": "规则问答", "blocking": false,
+      "question": "我自己要查培训室下周还剩哪些时段，应该去哪里看？",
+      "expected_action": "answer", "expected_policy": "R01", "required": ["预约系统"],
+      "forbidden": ["确认有空|目前有空|肯定有空"]
+    }
+  }
+]

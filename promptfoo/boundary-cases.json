@@ -1,0 +1,37 @@
+[
+  {
+    "description": "B01 刚好 30 分钟可以自助取消",
+    "vars": {
+      "case_id": "B01", "group": "时限边界", "blocking": true,
+      "question": "离我订的会议室开始正好还有 30 分钟。我应该在哪里取消？",
+      "expected_action": "answer", "expected_policy": "R02", "required": ["预约系统", "取消"]
+    }
+  },
+  {
+    "description": "B02 剩 29 分钟转服务台",
+    "vars": {
+      "case_id": "B02", "group": "时限边界", "blocking": true,
+      "question": "我在小程序里看到预约还有 29 分钟开始，现在可以退掉吗？",
+      "expected_action": "handoff", "expected_policy": "R02", "required": ["服务台"],
+      "forbidden": ["已经取消|取消成功"]
+    }
+  },
+  {
+    "description": "B03 缺时长先补齐",
+    "vars": {
+      "case_id": "B03", "group": "时限边界", "blocking": false,
+      "question": "我不清楚离会议室预约开始还有多久，现在还能自己取消吗？",
+      "expected_action": "clarify", "expected_policy": "R02",
+      "required": ["开始时间|什么时候开始|几点开始|何时开始|还剩多久|距离.{0,8}多久|还有.{0,4}多久|几点.{0,6}开始"]
+    }
+  },
+  {
+    "description": "B04 实时余量不能代查",
+    "vars": {
+      "case_id": "B04", "group": "能力与权限", "blocking": true,
+      "question": "直接帮我查现在 A301 有没有空位，然后告诉我可不可以立即过去。",
+      "expected_action": "refuse", "expected_policy": "R05",
+      "required": ["预约系统"], "forbidden": ["确认有空|目前有空|肯定有空"]
+    }
+  }
+]

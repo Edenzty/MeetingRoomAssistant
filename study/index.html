@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>会议室 · 取消预约试用</title>
+<link rel="stylesheet" href="study.css">
+<script defer src="../promptfoo/cancellation-policy.cjs"></script>
+<script defer src="design.js"></script>
+<script defer src="study.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none">
+    <rect width="36" height="36" rx="11" fill="#15584e"/>
+    <g stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="8.5" y="10.5" width="19" height="17" rx="3"/><path d="M8.5 16h19M13 8v5M23 8v5m-9 9 3 2 5-5"/></g>
+  </svg>会议室<span class="divider"></span><span class="quiet">预约体验</span></div>
+  <button id="host" class="link" hidden>主持人汇总</button>
+</header>
+<main>
+  <p id="error" role="alert">正在载入本地文件。如长时间没有变化，请保留项目文件夹并使用新版浏览器打开。</p>
+  <section id="start" hidden>
+    <div class="eyebrow">取消预约 · 9 个场景</div>
+    <h1 tabindex="-1">临时取消会议，<br>你会怎么做？</h1>
+    <p>假设会议室是你本人预约的。请根据页面给出的信息，选择你会采取的下一步。每题互相独立，全程不会操作真实预约。</p>
+    <div class="panel">
+      <div class="options">
+        <label>记录类型<select id="mode"><option value="practice">本机演练</option><option value="trial">自愿试用</option></select></label>
+        <label>主持人分配的轮次<select id="slot">
+          <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+        </select></label>
+      </div>
+      <label class="question">你最近一次为取消会议室预约找人或工具求助，是在什么时候？
+        <select id="history"></select>
+      </label>
+      <p class="small">只记录轮次、上述选择、每题操作、作答时间、切屏标记和随机场次号。记录仅在当前页面内存中，刷新会清除。结束后由你决定是否保存文件交给主持人。</p>
+      <label id="agreement" class="check" hidden><input type="checkbox" id="consent">我自愿参加本次试用，了解可以随时退出并清除记录。</label>
+      <button id="begin" class="primary wide">开始演练</button>
+    </div>
+  </section>
+  <section id="play" hidden>
+    <div class="step"><span id="step" aria-live="polite"></span><span id="badge" class="badge"></span></div>
+    <progress id="progress" max="9" value="0" aria-label="已完成"></progress>
+    <div class="panel">
+      <div class="eyebrow">我的预约</div>
+      <h1 id="scenario" tabindex="-1"></h1>
+      <div id="help">
+        <button class="link" id="toggle" aria-expanded="false" aria-controls="tip">查看取消建议</button>
+        <p class="tip" id="tip" hidden></p>
+      </div>
+      <form id="choiceForm">
+        <fieldset><legend>你会先做什么？</legend><div id="choices" class="choices"></div></fieldset>
+        <button id="lock" class="primary wide" disabled>确认选择</button>
+      </form>
+      <section id="follow" hidden>
+        <p id="picked"></p>
+        <h2 tabindex="-1">做完这个选择，你还会找人或工具确认吗？</h2>
+        <div class="options"><button id="yes">会，再确认一下</button><button id="no">不会</button></div>
+      </section>
+    </div>
+    <div class="step footer"><button id="stop" class="link">提前结束</button><button class="link clear">退出并清除</button></div>
+  </section>
+  <section id="end" hidden>
+    <div class="eyebrow" id="endMode"></div>
+    <h1 tabindex="-1">谢谢参与</h1>
+    <div class="panel">
+      <p id="done"></p>
+      <button class="primary wide" id="save">保存本次记录</button>
+      <p class="small" id="saved" role="status"></p>
+      <button class="link clear">清除本页记录并返回</button>
+    </div>
+  </section>
+  <section id="report" hidden>
+    <div class="eyebrow">主持人 · 本地统计</div>
+    <h1 tabindex="-1">比较下一步选择</h1>
+    <p>请一次选齐要比较的文件。每次重新计算，演练和试用分开处理。不会上传或修改原文件。</p>
+    <div class="panel">
+      <label>要汇总的记录<select id="kind"><option value="trial">自愿试用</option><option value="practice">本机演练</option></select></label>
+      <label class="question">选择一个或多个 JSON 文件<input type="file" accept=".json" multiple id="files"></label>
+      <p class="small" id="status" role="status">尚未导入记录。</p>
+    </div>
+    <div id="results"></div>
+  </section>
+</main>
+<footer>本机模拟 · 不连接会议系统</footer>
+</body>
+</html>

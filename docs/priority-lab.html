@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>先做哪一项 · 会议室预约助手</title>
+<style>
+:root{--ink:#172f39;--muted:#536972;--line:#dbe4e4;--teal:#046f65;--sea:#e6f5f0;font:15px/1.6 "Segoe UI","Microsoft Yahei",sans-serif;background:#f3f6f5;color:var(--ink)}
+*{box-sizing:border-box}body,h1,h2,h3,p,ul{margin:0}main{max-width:1220px;margin:auto;padding:24px 32px 54px}a{color:var(--teal);text-underline-offset:4px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{font-size:13px;font-weight:600;margin-bottom:20px}
+header span{color:var(--teal);font-weight:700;letter-spacing:.06em}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,.65fr);align-items:center;gap:24px;padding:27px 30px;background:#173b42;border-radius:18px;color:white}
+h1{font-size:clamp(23px,2.2vw,32px);line-height:1.4}h2{font-size:19px}h3{font-size:14px;margin:17px 0 6px}small,.sub{font-size:13px;color:var(--muted)}.lead p{font-size:14px;color:#d1e6e7;margin-top:10px}
+#summary{padding-left:22px;border-left:1px solid #52757a}#summary strong{font-size:22px;letter-spacing:.02em;display:block;color:#aaf2d6;font-variant-numeric:tabular-nums}
+#summary p{margin:3px 0 0}
+button,input,select{font:inherit;color:inherit;border-radius:8px;background:white;border:1px solid #c5d5d6;padding:8px 12px;font-size:14px;min-width:0}
+button{font-weight:600;cursor:pointer}button:hover{border-color:var(--teal);color:var(--teal)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #258b93;outline-offset:2px}.primary{background:var(--teal);color:#fff;border-color:var(--teal)}.primary:hover{background:#07594f;color:#fff}
+#budget{width:86px;margin:0 5px}.bar{margin:18px 0;gap:12px 18px;justify-content:flex-start;font-size:14px}.bar input[type=checkbox]{width:17px;height:17px;margin:0 6px 0 0;vertical-align:middle;accent-color:var(--teal)}#export{margin-left:auto}
+.grid{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(355px,1fr);gap:18px;align-items:start}
+article,aside{border:1px solid var(--line);background:white;border-radius:16px;padding:21px;min-width:0}
+#ranking{display:grid;gap:7px;margin:14px 0 10px}.choice{display:grid;width:100%;text-align:left;grid-template-columns:26px minmax(0,1fr) minmax(65px,auto);align-items:center;gap:10px;padding:12px 11px;border:1px solid #e2eae9;line-height:1.55}
+.choice[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 3px 0 var(--teal);background:#f4fbf9}
+.choice small{display:block;font-weight:400;font-size:12px;margin-top:3px}.rank{text-align:center;color:var(--muted);font-size:13px}
+.score{text-align:right;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.choice .chosen{color:var(--teal);font-weight:600}
+#explain{padding:12px;background:#f3f6f6;font-size:13px;border-radius:8px}
+aside>small{color:var(--teal);font-weight:600}.inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:16px 0 12px}label{font-weight:500}.inputs label{font-size:13px;color:var(--muted)}.inputs input,.inputs select{width:100%;margin-top:4px;color:var(--ink);font-variant-numeric:tabular-nums}
+#calculation{background:var(--sea);color:#0c544b;padding:11px 14px;border-radius:8px;font-weight:600;font-variant-numeric:tabular-nums}
+#evidence li,#checks li{margin-bottom:6px}ul{padding-left:20px;font-size:14px}li::marker{color:var(--teal)}#evidence small{display:block;color:var(--muted)}
+#error:not(:empty){margin:0 0 15px;color:#973b1a;background:#fff4e3;border:1px solid #efd1ac;padding:10px 14px;border-radius:9px}
+details{border-top:1px solid var(--line);margin-top:17px;padding-top:15px}summary{font-weight:600;cursor:pointer;font-size:14px}details p{margin-top:8px}
+#pick{display:none}footer{margin-top:18px}button,li,small,p,h2{overflow-wrap:anywhere}
+@media(max-width:900px){main{padding:19px}.grid{grid-template-columns:1fr}#pick{display:block;font-size:13px;margin-bottom:12px}#pick select{display:block;width:100%}.lead{grid-template-columns:1fr;gap:18px}#summary{padding:12px 0 0;border-left:0;border-top:1px solid #52757a}}
+@media(max-width:550px){main{padding:14px 10px}article,aside,.lead{padding:16px 13px}.choice{grid-template-columns:18px 1fr auto;padding:10px 8px;gap:7px}.choice small{font-size:11px}.bar{gap:9px}#export{margin-left:0}.bar label{width:100%}.inputs{gap:9px}.score{font-size:14px}#pick option{font-size:12px}header{gap:6px;font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><span>会议室预约助手　/　需求排期练习</span><a href="cancel-check.html">去检查取消答复 →</a></header>
+<section class="lead">
+ <div><h1>工时有限，先解决哪个问题？</h1><p>用 10 条模拟反馈试排 6 项需求。先看谁担心代订没成功，再试着降低这项需求的置信度。</p></div>
+ <div id="summary" aria-live="polite"><strong id="selected"></strong><p id="capacity"></p></div>
+</section>
+<div class="row bar">
+ <label>可用工时<input type="number" id="budget" value="3" min="0" max="100" step=".01" required>人周</label>
+ <label><input type="checkbox" id="testing">重排验证中的需求</label>
+ <button id="weaker">试试 PM-02 只有 20% 置信度</button>
+ <button id="reset">恢复初始方案</button>
+ <button id="export" class="primary">导出决策单</button>
+</div>
+<p id="error" role="alert"></p>
+<div class="grid">
+<article>
+ <div class="row"><h2>需求顺序</h2><small>按 RICE 得分排序</small></div>
+ <p class="sub">选择一项查看反馈并调整估算。右侧数字下方保留原分。</p>
+ <div id="ranking"></div>
+ <p id="explain"></p>
+ <details><summary>为什么分数最高也会暂缓？</summary>
+ <p class="sub">默认假设验证中的需求已经安排好，已验收的需求不再投入。其余按分数从高到低尝试放入，放不下就跳过，零分项先补证据。同分按编号排序。勾选重排后，验证中的需求按整项投入重新计算。</p>
+ <p class="sub">这是一种简单的排法，不能保证总收益最大。还要检查误导用户的风险、前后依赖和真正可用的工时。代订答复不能暗示操作成功，这条约束在任何排序下都成立。</p></details>
+</article>
+<aside id="editor">
+ <label id="pick">查看需求<select id="picker"></select></label>
+ <small id="identity"></small><h2 id="title"></h2>
+ <div class="inputs">
+ <label>四周触达人数<input id="reach" type="number" required min="0" max="1000000" step="1"></label>
+ <label>影响程度<select id="impact"><option>0.25</option><option>0.5</option><option>1</option><option>2</option><option>3</option></select></label>
+ <label>置信度（%）<input id="confidence" type="number" required min="0" max="100" step="1"></label>
+ <label>投入（人周）<input id="effort" type="number" required min="0.01" max="100" step=".01"></label>
+ </div>
+ <p id="calculation"></p>
+ <h3 id="source"></h3><ul id="evidence"></ul>
+ <p class="sub">同一人多次反馈只计一人。触达人数是单独的估算，需通过实际使用数据核对。</p>
+ <h3>怎样算做完</h3><ul id="checks"></ul>
+</aside>
+</div>
+<footer class="sub">本地模拟练习。修改只在当前页面生效，不写入项目看板。导出前请核对假设和验收条件。</footer>
+</main>
+<script src="priority-data.js"></script>
+<script src="vendor/big.js"></script>
+<script src="priority-model.js"></script>
+<script src="priority-ui.js"></script>
+</body>
+</html>

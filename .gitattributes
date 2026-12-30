@@ -1,0 +1,6 @@
+# Frozen inputs are verified byte-for-byte. Keep their original line endings.
+/promptfoo/cases.json -text
+/promptfoo/boundary-cases.json -text
+/docs/vendor/* -text whitespace=cr-at-eol
+# Keep the final blank line in the unmodified upstream license.
+/docs/vendor/BIGJS-LICENSE.txt whitespace=cr-at-eol,-blank-at-eof

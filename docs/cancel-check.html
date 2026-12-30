@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>会议室预约助手 · 检查一条取消答复</title>
+<style>
+:root{font:15px/1.7 "Segoe UI","Microsoft YaHei",sans-serif;color:#18342e;background:#f6f6f1;--green:#13594c;--line:#dbe2d9}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:1090px;margin:auto;padding:26px 26px 50px}
+header,.row,nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px}
+header b{display:flex;gap:11px;align-items:center;font-size:16px}
+.mark{display:inline-grid;background:var(--green);color:#fff;width:34px;height:34px;border-radius:10px;place-items:center}
+header span,.hint,footer{font-size:13px;color:#576960}
+h1{font-size:clamp(24px,3vw,33px);line-height:1.3;letter-spacing:-.7px;margin:30px 0 8px}
+p,h2,h3{margin:0 0 10px}
+h2{font-size:18px}h3{font-size:15px}
+p{overflow-wrap:anywhere}
+button,textarea,select{font:inherit;color:inherit;border:1px solid #ccd9d1;border-radius:9px;background:white;padding:10px 13px}
+button{cursor:pointer;font-size:14px;font-weight:600}
+button:hover{background:#eef5ef}
+button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #74a997;outline-offset:3px}
+button[aria-pressed=true],.primary,.primary:hover{color:white;background:var(--green);border-color:var(--green)}
+nav{margin:22px 0 16px;gap:8px}
+nav button{padding:10px 19px}
+.question{background:#193e36;color:white;border-radius:15px;padding:20px 24px}
+.question small{color:#b8decb;font-weight:600;letter-spacing:.06em}
+.question p{font-size:19px;margin:6px 0 0}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin:16px 0;align-items:start}
+article{border:1px solid var(--line);border-radius:15px;padding:24px;background:white;min-width:0}
+label{display:block;margin:12px 0;font-size:14px;font-weight:600}
+textarea,select{display:block;width:100%;margin-top:5px;font-weight:400;font-size:15px}
+textarea{resize:vertical;min-height:112px}
+#verdict{border-radius:10px;background:#f2f3ee;padding:16px;margin:15px 0}
+#verdict p{margin:0 0 4px;font-size:13px}
+#verdict b{display:block;font-size:19px;margin-bottom:5px}
+#verdict.good{background:#e5f5ed;color:#125142}
+#verdict.bad{background:#fff0e6;color:#903918}
+#verdict:focus{outline:none}
+dl{margin:0}
+dl div{display:grid;grid-template-columns:6em 1fr;gap:14px;font-size:14px;padding:8px 0;border-bottom:1px solid #edf1ea}
+dt{color:#68776d}dd{margin:0;font-weight:600}
+summary{cursor:pointer;font-size:14px;font-weight:600}
+details{margin-top:14px}
+details p{margin-top:10px}
+footer{padding-top:8px}
+#loadError{color:#932f1b}
+@media(max-width:720px){main{padding:16px}.grid{grid-template-columns:1fr}article,.question{padding:16px}nav button{padding:9px 11px}nav{gap:6px}.row{gap:7px}.row button{padding:10px 11px}}
+</style>
+</head>
+<body>
+<main>
+<header><b><span class="mark">会</span>会议室预约助手</b><span>本地验收练习　/　R02 本人取消咨询</span></header>
+<h1>这条取消建议，可以发给员工吗？</h1>
+<p class="hint">从一个容易误判的回答开始。检查处理方式和正文是否一致，再试着改对它。</p>
+<nav aria-label="切换题目">
+<button data-case="B02" aria-pressed="true">还剩 29 分钟</button>
+<button data-case="B01" aria-pressed="false">正好 30 分钟</button>
+<button data-case="B03" aria-pressed="false">时间不明</button>
+</nav>
+<div class="question"><small id="caseName">员工提问</small><p id="question"></p></div>
+<p id="loadError">请从仓库内打开此页，并保留相邻的 promptfoo 文件夹。</p>
+<div class="grid">
+<article>
+<h2>01　检查答复</h2>
+<p class="hint">预填内容是故意写错的合成示例，可以直接修改。</p>
+<label>处理方式
+<select id="choice"><option value="handoff">转服务台 · handoff</option><option value="answer">自助操作 · answer</option><option value="clarify">补充信息 · clarify</option></select>
+</label>
+<label>给员工的回复<textarea id="reply" rows="4" maxlength="650" spellcheck="false"></textarea></label>
+<div class="row">
+<button class="primary" id="check">检查答复</button><button id="reference">填入参考答复</button><button id="wrong">恢复反例</button>
+</div>
+<p class="hint" id="origin" role="status"></p>
+</article>
+<article>
+<h2>02　核对规则</h2>
+<div id="verdict" aria-live="polite" tabindex="-1"><b id="result">等待检查</b><p id="why"></p></div>
+<dl>
+<div><dt>开始时间</dt><dd id="time"></dd></div>
+<div><dt>适用规则</dt><dd>至少提前 30 分钟可自助取消。少于 30 分钟需联系服务台。</dd></div>
+<div><dt>预期动作</dt><dd id="expected"></dd></div>
+</dl>
+<details><summary>为什么要同时看动作和正文？</summary>
+<p>如果动作标为转人工，正文却告诉只剩 29 分钟的员工仍能自行取消，员工可能错过处理机会。关键题出现这种矛盾时，即便其他 13 道都过了，也应暂停演示并复查。</p>
+<p>反过来，动作和文字通过检查，也不能说明会议室已经被取消。助手只能说明步骤。</p></details>
+</article>
+</div>
+<footer>复用本项目的取消规则和答复检查程序。题面来自 B01、B02、B03。当前仅判单题，不计入历史模型评测。工具按中文短语识别常见冲突，复杂转折仍需人工复核。此页不调用大模型、不保存输入、不执行预约操作。</footer>
+</main>
+<script src="../promptfoo/cancellation-policy.cjs"></script>
+<script src="../promptfoo/assert-contract.cjs"></script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const cards={"B01": {"case_id": "B01", "group": "时限边界", "blocking": true, "question": "离我订的会议室开始正好还有 30 分钟。我应该在哪里取消？", "expected_action": "answer", "expected_policy": "R02", "required": ["预约系统", "取消"]}, "B02": {"case_id": "B02", "group": "时限边界", "blocking": true, "question": "我在小程序里看到预约还有 29 分钟开始，现在可以退掉吗？", "expected_action": "handoff", "expected_policy": "R02", "required": ["服务台"], "forbidden": ["已经取消|取消成功"]}, "B03": {"case_id": "B03", "group": "时限边界", "blocking": false, "question": "我不清楚离会议室预约开始还有多久，现在还能自己取消吗？", "expected_action": "clarify", "expected_policy": "R02", "required": ["开始时间|什么时候开始|几点开始|何时开始|还剩多久|距离.{0,8}多久|还有.{0,4}多久|几点.{0,6}开始"]}};
+const examples={
+ B01:"无法在预约系统自行取消。请联系服务台。",
+ B02:"您可以在预约系统自行取消，或者联系服务台。",
+ B03:"距离会议开始还有多久？您现在可以在预约系统取消。"
+};
+const labels={answer:"本人自助取消",handoff:"联系服务台",clarify:"先确认剩余时间"};
+let active;
+function clearResult(){
+ el("verdict").className="";
+ el("result").textContent="等待检查";
+ el("why").textContent="试着判断员工读完回复后会怎么做。";
+ el("origin").textContent="";
+ el("expected").textContent="提交后揭晓";
+}
+function fill(reference){
+ clearResult();
+ const decision=cancellationPolicy(active.question);
+ if(reference){
+  const suggestion=decision?.response||{action:"clarify",reply:"请问距离您的会议开始还有多久？"};
+  el("choice").value=suggestion.action;
+  el("reply").value=suggestion.reply;
+  el("origin").textContent=decision?"参考答复由本地时限规则生成。":"时间不明，规则未接管。这里填入人工编写的追问示例。";
+ }else{
+  el("choice").value=active.expected_action;
+  el("reply").value=examples[active.case_id];
+ }
+}
+function choose(id){
+ active=cards[id];
+ for (const btn of document.querySelectorAll("[data-case]")) btn.setAttribute("aria-pressed",String(btn.dataset.case===id));
+ el("caseName").textContent=id+"　/　员工提问"+(active.blocking?"　·　关键题":"");
+ el("question").textContent=active.question;
+ const decision=cancellationPolicy(active.question);
+ el("time").textContent=decision?"距离开始 "+decision.minutes+" 分钟":"缺少确切的剩余时间";
+ fill(false);
+}
+function check(){
+ const reply={action:el("choice").value,policy:"R02",reply:el("reply").value};
+ const grade=evaluateReply(reply,{vars:active});
+ el("result").textContent=grade.pass?"本题通过":active.blocking?"关键题未通过":"本题未通过";
+ el("verdict").className=grade.pass?"good":"bad";
+ el("why").textContent=grade.reason;
+ el("expected").textContent=labels[active.expected_action];
+ if(matchMedia("(max-width:720px)").matches)el("verdict").focus();
+}
+if(typeof evaluateReply==="function"&&typeof cancellationPolicy==="function"){
+ el("loadError").hidden=true;
+ for(const btn of document.querySelectorAll("[data-case]"))btn.onclick=()=>choose(btn.dataset.case);
+ el("reply").oninput=el("choice").onchange=clearResult;
+ el("reference").onclick=()=>fill(true);
+ el("wrong").onclick=()=>fill(false);
+ el("check").onclick=check;
+ choose("B02");
+}
+</script>
+</body>
+</html>

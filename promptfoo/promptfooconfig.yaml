@@ -1,0 +1,28 @@
+description: 会议室预约助手 · A/B 上线验收
+sharing: false
+prompts:
+  - id: file://prompts/baseline.txt
+    label: baseline
+  - id: file://prompts/candidate.txt
+    label: candidate
+providers:
+  - id: ollama:chat:qwen3.5:4b
+    config:
+      apiBaseUrl: http://127.0.0.1:11434
+      think: false
+      format: json
+      temperature: 0
+      seed: 17
+      num_predict: 220
+      num_ctx: 2048
+      keep_alive: 1m
+defaultTest:
+  options:
+    disableVarExpansion: true
+    transform: file://apply-policy.cjs
+  assert:
+    - type: javascript
+      value: file://assert-contract.cjs
+tests:
+  - file://cases.json
+  - file://boundary-cases.json

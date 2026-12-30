@@ -1,0 +1,9 @@
+{
+  "name": "pm-support-assistant-evals",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Product acceptance cases and a local release gate using Promptfoo.",
+  "dependencies": {
+    "promptfoo": "0.127.0"
+  }
+}
